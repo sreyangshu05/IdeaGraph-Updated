@@ -1,0 +1,15 @@
+{
+  "name": "ideagraph-monorepo",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "start:server": "npm --workspace server run dev",
+    "start:client": "npm --workspace client run dev",
+    "build": "npm -w server run build && npm -w client run build",
+    "test": "npm -w server test && npm -w client run typecheck"
+  },
+  "dependencies": {}
+}

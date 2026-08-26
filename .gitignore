@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+bun.lockb
+bun.lock
+
+# build output
+dist/
+*.tsbuildinfo
+client/dist/
+server/dist/
+
+# env & secrets
+.env
+.env.local
+.env.*.local
+
+# runtime data
+data/
+
+# logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# editor / os
+.DS_Store
+.vscode/
+.idea/
+
+# recordings / large media
+*.mp4
+*.mov
+
+# coverage
+coverage/

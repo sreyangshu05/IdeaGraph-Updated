@@ -1,0 +1,13 @@
+/**
+ * TypeScript config for the test suite (bun:test).
+ * Excluded from the production build — see tsconfig.json.
+ */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["bun-types", "node"]
+  },
+  "include": ["src/__tests__/**/*", "src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

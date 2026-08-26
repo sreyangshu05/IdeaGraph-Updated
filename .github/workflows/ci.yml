@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  test:
+    name: Server tests + typecheck + client build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20]
+        bun: [1.3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ matrix.bun }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Server typecheck
+        working-directory: server
+        run: bun run typecheck
+
+      - name: Server tests (bun test)
+        working-directory: server
+        run: bun test
+
+      - name: Client typecheck
+        working-directory: client
+        run: bun run typecheck
+
+      - name: Client production build
+        working-directory: client
+        run: ../node_modules/.bin/vite build
