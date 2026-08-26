@@ -166,13 +166,6 @@ Never commit `.env`. It is gitignored.
   Login does not reveal whether an email exists (no user enumeration).
 - **CORS** — explicit allowlist (no wildcard).
 
-> **⚠️ External secret rotation — IMPORTANT.** The original repository had a
-> committed `.env` containing what appeared to be real Neo4j and Postgres
-> passwords, along with `node_modules` and a video file. Those files were
-> purged from **local** git history via history rewrite (tracked files
-> 15,224 → 49). **If you have pushed this repository to a remote (e.g.
-> GitHub), the secrets are still in the remote history and must be rotated.**
-
 ## Realtime & offline collaboration
 
 The server treats the client as untrusted: every mutating operation is
