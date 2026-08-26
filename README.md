@@ -4,7 +4,7 @@ A realtime collaborative knowledge-graph canvas. Map ideas, connect thoughts,
 and work together live — with durable persistence, real authentication, and a
 role-based permission model.
 
-For portfolio-ready technical documentation and resume material, see the
+For technical documentation, see the
 [documentation hub](docs/README.md).
 
 This repo is a production-hardening rewrite of the original IdeaGraph MVP.
