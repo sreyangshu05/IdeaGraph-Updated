@@ -1,0 +1,6 @@
+{
+  "buildCommand": "npm --workspace client run build",
+  "outputDirectory": "client/dist",
+  "installCommand": "npm ci",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
