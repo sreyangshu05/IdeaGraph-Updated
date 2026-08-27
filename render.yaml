@@ -14,5 +14,7 @@ services:
         sync: false
       - key: DATA_DIR
         value: ./data
+      - key: DATABASE_URL
+        sync: false
       - key: AI_PROVIDER
         value: local

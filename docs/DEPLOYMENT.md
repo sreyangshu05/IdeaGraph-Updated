@@ -60,12 +60,14 @@ environment variables in Render:
 JWT_SECRET=<long random value>
 CORS_ORIGIN=https://<your-vercel-project>.vercel.app
 DATA_DIR=./data
+DATABASE_URL=<your Neon connection string>
 AI_PROVIDER=local
 ```
 
 The `PORT` value is supplied by Render. Add `OPENROUTER_API_KEY` only when
 real AI features are required. Socket.IO requires a Render Web Service, not a
-serverless function.
+serverless function. `DATABASE_URL` is included for the planned Postgres
+adapter; the current release still reads and writes `DATA_DIR/graphs.json`.
 
 ## Vercel frontend
 
