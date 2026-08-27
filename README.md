@@ -4,7 +4,7 @@ A realtime collaborative knowledge-graph canvas. Map ideas, connect thoughts,
 and work together live — with durable persistence, real authentication, and a
 role-based permission model.
 
-For portfolio-ready technical documentation and resume material, see the
+For technical documentation, see the
 [documentation hub](docs/README.md).
 
 This repo is a production-hardening rewrite of the original IdeaGraph MVP.
@@ -165,13 +165,6 @@ Never commit `.env`. It is gitignored.
 - **Hardened responses** — structured JSON errors, no stack traces leaked.
   Login does not reveal whether an email exists (no user enumeration).
 - **CORS** — explicit allowlist (no wildcard).
-
-> **⚠️ External secret rotation — IMPORTANT.** The original repository had a
-> committed `.env` containing what appeared to be real Neo4j and Postgres
-> passwords, along with `node_modules` and a video file. Those files were
-> purged from **local** git history via history rewrite (tracked files
-> 15,224 → 49). **If you have pushed this repository to a remote (e.g.
-> GitHub), the secrets are still in the remote history and must be rotated.**
 
 ## Realtime & offline collaboration
 
