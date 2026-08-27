@@ -91,6 +91,12 @@ api.post(
     if (password.length < PASSWORD_MIN_LENGTH) {
       throw new ValidationError(`Password must be at least ${PASSWORD_MIN_LENGTH} characters`);
     }
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    const isFreshDeployment = graphStore.listUsers().length === 0;
+    if (isFreshDeployment && (adminEmail || adminPassword) && (email.trim().toLowerCase() !== adminEmail || password !== adminPassword)) {
+      throw new AppError('INVALID_ADMIN_BOOTSTRAP', 'Use the configured administrator email and password for the first account', 403);
+    }
     // SECURITY: registration is always least-privilege (viewer). A client can
     // never request a role — a supplied `role` body field is ignored. The first
     // account in a fresh deployment is bootstrapped to admin by the store.

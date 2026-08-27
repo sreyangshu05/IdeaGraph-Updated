@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import '../styles.css';
-import { getUser, replaceStoredUser, subscribeAuth, canEdit } from '../auth';
+import { getUser, replaceStoredUser, subscribeAuth, clearSession, canEdit } from '../auth';
 import { connectRealtime, disconnectRealtime, getConnectionStatus, subscribeStatus, sendOperation, requestSync, ConnectionStatus } from '../realtime';
 import { useGraphStore } from '../state/store';
 import { generateOpId } from '../ops';
@@ -63,6 +63,9 @@ export default function App() {
       if (getUser()) {
         void refreshGraphs();
         connectRealtime({ graphId: useGraphStore.getState().graphId || 'default' });
+      } else {
+        disconnectRealtime();
+        setGraphs([]);
       }
     });
     const unStatus = subscribeStatus((s) => setStatus(s));
@@ -71,11 +74,18 @@ export default function App() {
         .then((res) => {
           replaceStoredUser(res.user);
           setUser(res.user);
-        })
-        .catch(() => undefined)
-        .finally(() => {
           void refreshGraphs();
           connectRealtime({ graphId: useGraphStore.getState().graphId || 'default' });
+        })
+        .catch((err) => {
+          // If the saved session is invalid, stop retrying with the stale token
+          // and return the app to the login view.
+          clearSession();
+          disconnectRealtime();
+          setGraphs([]);
+          setUser(null);
+          if (!(err instanceof Error)) return;
+          console.warn('[ideagraph] session bootstrap failed:', err.message);
         });
     }
     return () => {
@@ -134,11 +144,6 @@ export default function App() {
   const logout = useCallback(() => {
     disconnectRealtime();
     clearSession();
-  }, []);
-  const clearSession = useCallback(() => {
-    localStorage.removeItem('ideagraph.token');
-    localStorage.removeItem('ideagraph.user');
-    setUser(null);
   }, []);
 
   const exportJson = useCallback(async () => {

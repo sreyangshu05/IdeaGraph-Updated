@@ -138,13 +138,12 @@ export class GraphStore {
     if (existing) {
       throw new AppError('EMAIL_TAKEN', 'An account with this email already exists', 409);
     }
-    // Bootstrap: the very first account in a fresh deployment becomes admin.
-    // This applies only to real registrations (no explicit id — seed/test
-    // helpers pass ids), giving a working promotion path with no way for a
-    // client to self-escalate on later registrations.
+    // Bootstrap: the configured administrator email is the only first account
+    // that becomes admin. Without ADMIN_EMAIL, preserve local-dev bootstrap.
     let role: User['role'] = 'viewer';
     const firstAccount = !input.id && Object.keys(this.state.users).length === 0;
-    if (firstAccount) {
+    const configuredAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    if (firstAccount && (!configuredAdminEmail || email === configuredAdminEmail)) {
       role = 'admin';
     } else if (hasRole(input.role as User['role'], 'viewer')) {
       role = (input.role as User['role']) || 'viewer';
@@ -169,6 +168,13 @@ export class GraphStore {
     if (!user) return undefined;
     if (!hasRole(newRole, 'viewer')) throw new ValidationError('Invalid role');
     user.role = newRole;
+    await this.persist();
+    return user;
+  }
+
+  async upsertUser(user: User): Promise<User> {
+    this.state.users[user.id] = user;
+    this.state.emailToUser[user.email.trim().toLowerCase()] = user.id;
     await this.persist();
     return user;
   }

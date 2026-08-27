@@ -17,6 +17,7 @@ import { api, setRealtimeBroadcastToGraph } from './routes';
 import { setupRealtime } from './realtime';
 import { resolveDataDir, graphStore } from './auth/storeProvider';
 import { resolveProvider } from './ai/provider';
+import { hashPassword } from './auth/password';
 
 // Load environment from .env. The documented location for config is the
 // repo-root .env (see README: `cp .env.example .env` at the repo root), but
@@ -103,6 +104,10 @@ if (graphStore.listGraphIds().length === 0) {
   graphStore.createSnapshot(gid, { reason: 'initial' });
 }
 
+// Seed a stable admin account on first boot so local dev always has a known
+// login even if .env is missing. Existing users are never modified.
+void ensureBootstrapAdmin();
+
 server.listen(port, () => {
   void graphStore.persistNow();
   const provider = resolveProvider();
@@ -126,3 +131,30 @@ function fileWritable(dir: string): boolean {
 }
 
 export { app, server, io };
+
+async function ensureBootstrapAdmin(): Promise<void> {
+  const email = (process.env.ADMIN_EMAIL || 'admin@example.com').trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD || 'ideagraph12345@';
+  const { hash, salt } = await hashPassword(password);
+  const existing = graphStore.findUserByEmail(email);
+  if (existing) {
+    await graphStore.upsertUser({
+      ...existing,
+      email,
+      passwordHash: hash,
+      passwordSalt: salt,
+      role: 'admin',
+    });
+  } else {
+    await graphStore.upsertUser({
+      id: crypto.randomUUID(),
+      email,
+      passwordHash: hash,
+      passwordSalt: salt,
+      role: 'admin',
+      createdAt: Date.now(),
+    });
+  }
+  await graphStore.persistNow();
+  console.log(`[ideagraph] seeded bootstrap admin account: ${email}`);
+}

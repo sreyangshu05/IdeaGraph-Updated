@@ -27,7 +27,7 @@ let socket: Socket | null = null;
 let currentGraphId = 'default';
 const statusListeners = new Set<StatusListener>();
 let status: ConnectionStatus = 'offline';
-const SERVER_URL = import.meta.env.VITE_SERVER_URL || '';
+const SERVER_URL = import.meta.env.VITE_SERVER_URL || (import.meta.env.DEV ? 'http://localhost:4000' : '');
 
 function setStatus(next: ConnectionStatus) {
   if (status === next) return;

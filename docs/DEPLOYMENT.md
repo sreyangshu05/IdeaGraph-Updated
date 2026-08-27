@@ -58,6 +58,8 @@ environment variables in Render:
 
 ```env
 JWT_SECRET=<long random value>
+ADMIN_EMAIL=<administrator email>
+ADMIN_PASSWORD=<strong administrator password>
 CORS_ORIGIN=https://<your-vercel-project>.vercel.app
 DATA_DIR=./data
 DATABASE_URL=<your Neon connection string>
@@ -68,6 +70,11 @@ The `PORT` value is supplied by Render. Add `OPENROUTER_API_KEY` only when
 real AI features are required. Socket.IO requires a Render Web Service, not a
 serverless function. `DATABASE_URL` is included for the planned Postgres
 adapter; the current release still reads and writes `DATA_DIR/graphs.json`.
+
+On a fresh deployment, the first registration must match both `ADMIN_EMAIL`
+and `ADMIN_PASSWORD` exactly. It becomes the only initial administrator; all
+later registrations are viewers. If users already exist in `DATA_DIR`, these
+bootstrap settings do not change existing roles.
 
 ## Vercel frontend
 

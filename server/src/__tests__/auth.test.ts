@@ -34,6 +34,35 @@ describe('Authentication & authorization API', () => {
     expect(res.body.user.role).toBe('admin');
   });
 
+  test('configured admin email and password are required for bootstrap', async () => {
+    const previousEmail = process.env.ADMIN_EMAIL;
+    const previousPassword = process.env.ADMIN_PASSWORD;
+    process.env.ADMIN_EMAIL = 'owner@example.com';
+    process.env.ADMIN_PASSWORD = 'owner-password-123';
+    try {
+      const wrongEmail = await request(app)
+        .post('/api/auth/register')
+        .send({ email: 'other@example.com', password: 'owner-password-123' });
+      expect(wrongEmail.status).toBe(403);
+
+      const wrongPassword = await request(app)
+        .post('/api/auth/register')
+        .send({ email: 'owner@example.com', password: 'wrong-password-123' });
+      expect(wrongPassword.status).toBe(403);
+
+      const valid = await request(app)
+        .post('/api/auth/register')
+        .send({ email: 'owner@example.com', password: 'owner-password-123' });
+      expect(valid.status).toBe(201);
+      expect(valid.body.user.role).toBe('admin');
+    } finally {
+      if (previousEmail === undefined) delete process.env.ADMIN_EMAIL;
+      else process.env.ADMIN_EMAIL = previousEmail;
+      if (previousPassword === undefined) delete process.env.ADMIN_PASSWORD;
+      else process.env.ADMIN_PASSWORD = previousPassword;
+    }
+  });
+
   test('registration cannot self-escalate via a client-supplied role field', async () => {
     // First (bootstrap) account is admin.
     await request(app).post('/api/auth/register').send({ email: 'owner@example.com', password: 'password123' });

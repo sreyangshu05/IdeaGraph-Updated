@@ -19,7 +19,7 @@ import {
   AccessRequest,
 } from './types';
 
-const SERVER_URL = import.meta.env.VITE_SERVER_URL || '';
+const SERVER_URL = import.meta.env.VITE_SERVER_URL || (import.meta.env.DEV ? 'http://localhost:4000' : '');
 const API_BASE = import.meta.env.VITE_API_BASE || (SERVER_URL ? `${SERVER_URL.replace(/\/$/, '')}/api` : '/api');
 
 export class ApiClientError extends Error {
